@@ -36,7 +36,6 @@ The Rust core and Python analyzer are intended to share this JSON Lines contract
   "method": "POST",
   "path": "/wp-login.php",
   "user_agent": "Mozilla/5.0",
-  "body": "log=admin&pwd=example"
 }
 ```
 
@@ -49,13 +48,16 @@ Treat captured request data as untrusted and potentially sensitive. Protect even
 ├── analyzer/
 │   └── src/
 │       └── main.py
+│       └── ...
 ├── core/
 │   ├── Cargo.toml
 │   └── src/
 │       ├── lib.rs
 │       └── server.rs
+│       └── ...
 ├── architecture.svg
 └── README.md
+└── ...
 ```
 
 ## Development
@@ -73,7 +75,7 @@ The analyzer currently contains only a placeholder:
 python3 analyzer/src/main.py
 ```
 
-It prints `Hello, World!`; event monitoring and analysis are not available yet. There is not yet a runnable honeypot server.
+event monitoring and analysis are not available yet. There is not yet a runnable honeypot server.
 
 ## Safe deployment
 
