@@ -36,7 +36,6 @@ The Rust core and Python analyzer are intended to share this JSON Lines contract
   "method": "POST",
   "path": "/wp-login.php",
   "user_agent": "Mozilla/5.0",
-  "body": "log=admin&pwd=example"
 }
 ```
 

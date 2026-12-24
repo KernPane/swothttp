@@ -14,6 +14,13 @@ class Event(BaseModel):
     path: str
     user_agent: str | None = None
 
+    @field_validator("timestamp")
+    @classmethod
+    def validate_timestamp(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Timestamp must be timezone-aware")
+        return value
+
     @field_validator("ip")
     @classmethod
     def validate_ip(cls, value: str) -> str:

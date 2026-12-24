@@ -1,8 +1,6 @@
 from datetime import datetime
-
 import pytest
 from pydantic import ValidationError
-
 from analyzer.src.models.event import Event
 
 
@@ -29,7 +27,6 @@ def test_event_creates_valid_instance(valid_event_data):
     assert event.user_agent == valid_event_data["user_agent"]
 
 
-
 @pytest.mark.parametrize("optional_field", ["user_agent",])
 def test_event_accepts_missing_optional_field(valid_event_data, optional_field):
     valid_event_data.pop(optional_field)
@@ -37,6 +34,26 @@ def test_event_accepts_missing_optional_field(valid_event_data, optional_field):
     event = Event(**valid_event_data)
 
     assert getattr(event, optional_field) is None
+
+
+@pytest.mark.parametrize("timestamp", ["2026-12-21T18:30:00Z", "2026-12-21T18:30:00+00:00"])
+def test_event_accepts_valid_timestamp(valid_event_data, timestamp):
+    valid_event_data["timestamp"] = timestamp
+
+    event = Event(**valid_event_data)
+
+    assert event.timestamp == datetime.fromisoformat(timestamp)
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    ["2026-12-21T18:30:00", datetime.fromisoformat("2026-12-21T18:30:00")],
+)
+def test_event_rejects_invalid_timestamp(valid_event_data, timestamp):
+    valid_event_data["timestamp"] = timestamp
+
+    with pytest.raises(ValidationError, match="Timestamp must be timezone-aware"):
+        Event(**valid_event_data)
 
 
 @pytest.mark.parametrize("ip", ["192.168.1.10", "2001:db8::1", "::1"])
