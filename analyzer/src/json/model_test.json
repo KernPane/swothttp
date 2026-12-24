@@ -4,6 +4,5 @@
   "port": 8080,
   "method": "GET",
   "path": "/admin",
-  "user_agent": "curl/8.0",
-  "body": null
+  "user_agent": "curl/8.0"
 }
