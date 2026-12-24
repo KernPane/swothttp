@@ -49,13 +49,16 @@ Treat captured request data as untrusted and potentially sensitive. Protect even
 ├── analyzer/
 │   └── src/
 │       └── main.py
+│       └── ...
 ├── core/
 │   ├── Cargo.toml
 │   └── src/
 │       ├── lib.rs
 │       └── server.rs
+│       └── ...
 ├── architecture.svg
 └── README.md
+└── ...
 ```
 
 ## Development
