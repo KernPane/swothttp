@@ -1,69 +1,45 @@
-use std::net::{TcpListener, TcpStream};
+use core::server::*;
+use std::io::Write;
+use std::net::TcpStream;
 use std::thread;
 use std::time::Duration;
 
-pub fn open_port(addr: &str) -> std::io::Result<TcpListener> {
-    let listener = TcpListener::bind(addr)?;
-    Ok(listener)
+#[test]
+fn test_open_port() {
+    let listener = open_port("127.0.0.1:0");
+    assert!(listener.is_ok());
+
+    let invalid = open_port("endereco_invalido");
+    assert!(invalid.is_err());
 }
 
-pub fn serve(listener: TcpListener) {
-    for connection in listener.incoming() {
-        match connection {
-            Ok(stream) => {
-                thread::spawn(move || serve_client(stream));
-            }
-            Err(error) => println!("{}", error),
-        }
-    }
+#[test]
+fn test_serve_client() {
+    let listener = open_port("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    let mut client = TcpStream::connect(addr).unwrap();
+    client
+        .write_all(b"GET /admin HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .unwrap();
+
+    let (stream, _) = listener.accept().unwrap();
+    serve_client(stream);
 }
 
-pub fn serve_client(mut stream: TcpStream) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+#[test]
+fn test_serve_full_flow() {
+    let listener = open_port("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
 
-    if let Ok(ip) = stream.peer_addr() {
-        println!("connection IP: {}", ip);
-    }
-}
+    thread::spawn(move || {
+        serve(listener);
+    });
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_open_port() {
-        let listener = open_port("127.0.0.1:0");
-        assert!(listener.is_ok());
-
-        let invalid = open_port("endereco_invalido");
-        assert!(invalid.is_err());
+    for _ in 0..3 {
+        let mut client = TcpStream::connect(addr).unwrap();
+        client.write_all(b"GET / HTTP/1.1\r\n\r\n").unwrap();
     }
 
-    #[test]
-    fn test_serve_client() {
-        let listener = open_port("127.0.0.1:0").unwrap();
-        let addr = listener.local_addr().unwrap();
-
-        let _client = TcpStream::connect(addr).unwrap();
-        let (stream, _) = listener.accept().unwrap();
-
-        serve_client(stream);
-    }
-
-    #[test]
-    fn test_serve_full_flow() {
-        let listener = open_port("127.0.0.1:0").unwrap();
-        let addr = listener.local_addr().unwrap();
-
-        thread::spawn(move || {
-            serve(listener);
-        });
-
-        for _ in 0..3 {
-            let client = TcpStream::connect(addr);
-            assert!(client.is_ok());
-        }
-
-        thread::sleep(Duration::from_millis(50));
-    }
+    thread::sleep(Duration::from_millis(50));
 }
