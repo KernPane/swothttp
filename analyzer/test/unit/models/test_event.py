@@ -1,35 +1,113 @@
 from datetime import datetime
 
 import pytest
+from pydantic import ValidationError
 
 from analyzer.src.models.event import Event
 
-@pytest.mark.parametrize("data", [
-    {
-        "timestamp": "2026-12-21T18:30:00Z",
-        "ip": "192.168.1.0",
-        "port": 0,
-    }
-])
-def test_json_as_invalid(data):
-  with pytest.raises(ValueError):
-    Event(**data)
 
-@pytest.mark.parametrize("data", [
-    {
-        "timestamp": datetime.now(),
+@pytest.fixture
+def valid_event_data():
+    return {
+        "timestamp": "2026-12-21T18:30:00Z",
         "ip": "192.168.1.10",
         "port": 8080,
         "method": "GET",
         "path": "/user",
-        "user_agent": None
+        "user_agent": "curl/8.0",
     }
-])
-def test_json_as_valid(data):
-  event = Event(**data)
-  assert event.timestamp == data["timestamp"]
-  assert event.ip == data["ip"]
-  assert event.port == data["port"]
-  assert event.method == data["method"]
-  assert event.path == data["path"]
-  assert event.user_agent == data["user_agent"]
+
+
+def test_event_creates_valid_instance(valid_event_data):
+    event = Event(**valid_event_data)
+
+    assert event.timestamp == datetime.fromisoformat("2026-12-21T18:30:00+00:00")
+    assert event.ip == valid_event_data["ip"]
+    assert event.port == valid_event_data["port"]
+    assert event.method == valid_event_data["method"]
+    assert event.path == valid_event_data["path"]
+    assert event.user_agent == valid_event_data["user_agent"]
+
+
+
+@pytest.mark.parametrize("optional_field", ["user_agent",])
+def test_event_accepts_missing_optional_field(valid_event_data, optional_field):
+    valid_event_data.pop(optional_field)
+
+    event = Event(**valid_event_data)
+
+    assert getattr(event, optional_field) is None
+
+
+@pytest.mark.parametrize("ip", ["192.168.1.10", "2001:db8::1", "::1"])
+def test_event_accepts_ipv4_and_ipv6(valid_event_data, ip):
+    valid_event_data["ip"] = ip
+
+    event = Event(**valid_event_data)
+
+    assert event.ip == ip
+
+
+@pytest.mark.parametrize("ip", ["192.168.1.1000", "not-an-ip", ""])
+def test_event_rejects_invalid_ip(valid_event_data, ip):
+    valid_event_data["ip"] = ip
+
+    with pytest.raises(ValidationError, match="Invalid IP address"):
+        Event(**valid_event_data)
+
+
+@pytest.mark.parametrize("port", [1, 65535])
+def test_event_accepts_port_boundaries(valid_event_data, port):
+    valid_event_data["port"] = port
+
+    event = Event(**valid_event_data)
+
+    assert event.port == port
+
+
+@pytest.mark.parametrize("port", [0, 65536, -1])
+def test_event_rejects_invalid_port(valid_event_data, port):
+    valid_event_data["port"] = port
+
+    with pytest.raises(ValidationError, match="Port must be between 1 and 65535"):
+        Event(**valid_event_data)
+
+
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"])
+def test_event_accepts_standard_http_methods(valid_event_data, method):
+    valid_event_data["method"] = method
+
+    event = Event(**valid_event_data)
+
+    assert event.method == method
+
+
+@pytest.mark.parametrize("method", ["INVALID", "", "  ", "get"])
+def test_event_rejects_invalid_method(valid_event_data, method):
+    valid_event_data["method"] = method
+
+    with pytest.raises(ValidationError):
+        Event(**valid_event_data)
+
+
+@pytest.mark.parametrize("path", ["", "   "])
+def test_event_rejects_empty_path(valid_event_data, path):
+    valid_event_data["path"] = path
+
+    with pytest.raises(ValidationError, match="Path cannot be empty"):
+        Event(**valid_event_data)
+
+
+@pytest.mark.parametrize("user_agent", ["", "   "])
+def test_event_rejects_empty_user_agent(valid_event_data, user_agent):
+    valid_event_data["user_agent"] = user_agent
+
+    with pytest.raises(ValidationError, match="User-Agent cannot be empty"):
+        Event(**valid_event_data)
+
+
+def test_event_rejects_extra_fields(valid_event_data):
+    valid_event_data["unexpected"] = "value"
+
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        Event(**valid_event_data)
