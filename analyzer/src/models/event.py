@@ -2,14 +2,14 @@ import http
 from datetime import datetime
 from ipaddress import ip_address
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, StrictInt, field_validator
 
 class Event(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     timestamp: datetime
     ip: str
-    port: int
+    port: StrictInt
     method: str
     path: str
     user_agent: str | None = None

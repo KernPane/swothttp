@@ -75,7 +75,7 @@ The analyzer currently contains only a placeholder:
 python3 analyzer/src/main.py
 ```
 
-It prints `Hello, World!`; event monitoring and analysis are not available yet. There is not yet a runnable honeypot server.
+event monitoring and analysis are not available yet. There is not yet a runnable honeypot server.
 
 ## Safe deployment
 
