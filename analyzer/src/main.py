@@ -2,5 +2,5 @@ from reader.jsonl_reader import JSONReader
 
 
 reader = JSONReader()
-result = reader.read()
-print(result)
+for event in reader.read():
+    print(event)
