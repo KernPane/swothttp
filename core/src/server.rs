@@ -19,7 +19,7 @@ pub fn serve(listener: TcpListener) {
     }
 }
 
-fn serve_client(mut stream: TcpStream) {
+pub fn serve_client(mut stream: TcpStream) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
 
     if let Ok(ip) = stream.peer_addr() {
