@@ -8,7 +8,7 @@ use std::time::Duration;
 
 const EVENTS_PATH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../analyzer/src/json/events.jsonl"
+    "/../data/events.jsonl"
 );
 
 pub fn open_port(addr: &str) -> std::io::Result<TcpListener> {
