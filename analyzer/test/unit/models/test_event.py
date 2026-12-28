@@ -121,10 +121,3 @@ def test_event_rejects_empty_user_agent(valid_event_data, user_agent):
 
     with pytest.raises(ValidationError, match="User-Agent cannot be empty"):
         Event(**valid_event_data)
-
-
-def test_event_rejects_extra_fields(valid_event_data):
-    valid_event_data["unexpected"] = "value"
-
-    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
-        Event(**valid_event_data)

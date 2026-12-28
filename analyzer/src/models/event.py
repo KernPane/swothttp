@@ -5,7 +5,7 @@ from ipaddress import ip_address
 from pydantic import BaseModel, ConfigDict, StrictInt, field_validator
 
 class Event(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     timestamp: datetime
     ip: str
