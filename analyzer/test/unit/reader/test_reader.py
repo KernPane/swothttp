@@ -22,6 +22,7 @@ def event_data():
         "method": "GET",
         "path": "/",
         "user_agent": "Mozilla/5.0",
+        "body": '{"user":"sample"}',
     }
 
 

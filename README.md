@@ -36,10 +36,12 @@ The Rust core and Python analyzer are intended to share this JSON Lines contract
   "method": "POST",
   "path": "/wp-login.php",
   "user_agent": "Mozilla/5.0",
+  "body": "{\"username\":\"example\"}"
 }
 ```
 
 Treat captured request data as untrusted and potentially sensitive. Protect event files, avoid storing real credentials, and define retention and access controls before collecting traffic.
+The analyzer accepts request bodies up to 4096 UTF-8 bytes; omitted bodies are treated as empty.
 
 ## Repository layout
 

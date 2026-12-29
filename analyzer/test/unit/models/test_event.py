@@ -1,7 +1,7 @@
 from datetime import datetime
 import pytest
 from pydantic import ValidationError
-from analyzer.src.models.event import Event
+from analyzer.src.models.event import Event, MAX_BODY_SIZE_BYTES
 
 
 @pytest.fixture
@@ -34,6 +34,34 @@ def test_event_accepts_missing_optional_field(valid_event_data, optional_field):
     event = Event(**valid_event_data)
 
     assert getattr(event, optional_field) is None
+
+
+def test_event_accepts_body_at_maximum_size(valid_event_data):
+    valid_event_data["body"] = "x" * MAX_BODY_SIZE_BYTES
+
+    event = Event(**valid_event_data)
+
+    assert len(event.body.encode("utf-8")) == MAX_BODY_SIZE_BYTES
+
+
+def test_event_rejects_body_over_maximum_size(valid_event_data):
+    valid_event_data["body"] = "x" * (MAX_BODY_SIZE_BYTES + 1)
+
+    with pytest.raises(
+        ValidationError,
+        match=f"Body cannot exceed {MAX_BODY_SIZE_BYTES} bytes",
+    ):
+        Event(**valid_event_data)
+
+
+def test_event_measures_body_size_in_utf8_bytes(valid_event_data):
+    valid_event_data["body"] = "é" * (MAX_BODY_SIZE_BYTES // 2 + 1)
+
+    with pytest.raises(
+        ValidationError,
+        match=f"Body cannot exceed {MAX_BODY_SIZE_BYTES} bytes",
+    ):
+        Event(**valid_event_data)
 
 
 @pytest.mark.parametrize("timestamp", ["2026-12-21T18:30:00Z", "2026-12-21T18:30:00+00:00"])

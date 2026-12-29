@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from collections.abc import Iterator
+from collections.abc import Iterable
 from pathlib import Path
 
 from .path_validator import get_json_path
@@ -13,7 +13,7 @@ class JSONReader:
     def __init__(self) -> None:
         self._positions: dict[Path, tuple[int, int]] = {}
 
-    def read(self) -> Iterator[object]:
+    def read(self) -> Iterable[object]:
         path = get_json_path()
         key = path.resolve()
         position, line_number = self._positions.get(key, (0, 1))

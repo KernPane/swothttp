@@ -1,9 +1,6 @@
-from venv import logger
-
-from pydantic import ValidationError
 import pytest
-from models.event import Event
-from pipeline.pipeline import EventPipeline
+from models.event import Event # pyright: ignore[reportMissingImports]
+from pipeline.pipeline import EventPipeline # pyright: ignore[reportMissingImports]
 
 
 @pytest.fixture

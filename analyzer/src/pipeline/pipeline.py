@@ -1,14 +1,13 @@
 
-# TODO: Change the name of class before modification
 import logging
-from typing import Iterator
+from typing import Iterable
 from pydantic import ValidationError
 from models.event import Event
 
 logger = logging.getLogger(__name__)
 
 class EventPipeline:
-    def __init__(self, reader: Iterator[object]):
+    def __init__(self, reader: Iterable[object]):
         self.readers = reader
 
     def transform(self):
