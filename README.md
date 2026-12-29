@@ -43,6 +43,8 @@ The Rust core and Python analyzer are intended to share this JSON Lines contract
 Treat captured request data as untrusted and potentially sensitive. Protect event files, avoid storing real credentials, and define retention and access controls before collecting traffic.
 The analyzer accepts request bodies up to 4096 UTF-8 bytes; omitted bodies are treated as empty.
 
+Detection results use a required event, a lowercase `snake_case` rule ID (up to 64 characters), and one of four severities: `low`, `medium`, `high`, or `critical`. Descriptions are optional and limited to 512 characters.
+
 ## Repository layout
 
 ```text

@@ -10,7 +10,7 @@ class EventPipeline:
     def __init__(self, reader: Iterable[object]):
         self.readers = reader
 
-    def transform(self):
+    def transform(self) -> Iterable[Event]:
         for raw_event in self.readers:
             try:
                 yield Event.model_validate(raw_event)
