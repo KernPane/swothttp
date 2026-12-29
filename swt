@@ -1,0 +1,28 @@
+set -e
+
+cd "$(dirname "$(readlink -f "$0")")"
+
+if [ ! -d .venv ]; then
+  python3 -m venv .venv
+fi
+source .venv/bin/activate
+pip install -q -r analyzer/requirements.txt
+
+cargo run -q --manifest-path core/Cargo.toml &
+CORE_PID=$!
+
+trap "kill $CORE_PID 2>/dev/null || true; pkill -P $CORE_PID 2>/dev/null || true" EXIT
+
+for i in $(seq 1 30); do
+  if curl -s -o /dev/null http://127.0.0; then
+    break
+  fi
+  sleep 1
+done
+
+curl -s http://127.0.0 > /dev/null
+curl -s http://127.0.0 > /dev/null
+curl -s http://127.0.0 > /dev/null
+curl -s -X POST http://127.0.0 -d "user=admin&pass=1234" > /dev/null
+
+python analyzer/src/main.py 127.0.0.1
