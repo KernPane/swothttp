@@ -43,6 +43,10 @@ The Rust core and Python analyzer are intended to share this JSON Lines contract
 Treat captured request data as untrusted and potentially sensitive. Protect event files, avoid storing real credentials, and define retention and access controls before collecting traffic.
 The analyzer accepts request bodies up to 4096 UTF-8 bytes; omitted bodies are treated as empty.
 
+Detection results use a required event, a lowercase `snake_case` rule ID (up to 64 characters), and one of four severities: `low`, `medium`, `high`, or `critical`. Descriptions are optional and limited to 512 characters.
+
+The reporter summarizes processed events, HTTP methods, detection and risk-level counts, the most active suspicious IPs, the most targeted monitored paths, and up to 10 recent detections. Request bodies are deliberately excluded from the report.
+
 ## Repository layout
 
 ```text
@@ -71,13 +75,12 @@ cd core
 cargo check
 ```
 
-The analyzer currently contains only a placeholder:
+Run the analyzer and its tests from the repository root:
 
 ```sh
 python3 analyzer/src/main.py
+python3 -m pytest analyzer/test
 ```
-
-event monitoring and analysis are not available yet. There is not yet a runnable honeypot server.
 
 ## Safe deployment
 

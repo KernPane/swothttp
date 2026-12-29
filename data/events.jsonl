@@ -1,5 +1,0 @@
-{"timestamp": "2026-12-25T10:00:00Z", "ip": "192.168.1.10", "port": 8080, "method": "GET", "path": "/", "user_agent": "Mozilla/5.0"}
-{"timestamp": "2026-12-25T10:00:03Z", "ip": "203.0.113.25", "port": 8080, "method": "DELETE", "path": "/wp-login.php", "user_agent": "Mozilla/5.0 (compatible; ExampleScanner/1.0)"}
-{"timestamp": "2026-12-25T10:00:06Z", "ip": "198.51.100.42", "port": 8080, "method": "POST", "path": "/login", "user_agent": "curl/8.5.0"}
-{"timestamp": "2026-12-25T10:00:09Z", "ip": "192.168.1.15", "port": 8080, "method": "PUT", "path": "/about", "user_agent": "Mozilla/5.0"}
-{"timestamp": "2026-12-25T10:00:12Z", "ip": "192.168.1.20", "port": 8080, "method": "PATCH", "path": "/api/users/123", "user_agent": "Mozilla/5.0"}
