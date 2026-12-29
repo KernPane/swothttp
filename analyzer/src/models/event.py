@@ -4,6 +4,10 @@ from ipaddress import ip_address
 
 from pydantic import BaseModel, ConfigDict, StrictInt, field_validator
 
+
+MAX_BODY_SIZE_BYTES = 4096
+
+
 class Event(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -13,6 +17,7 @@ class Event(BaseModel):
     method: str
     path: str
     user_agent: str | None = None
+    body: str = ""
 
     @field_validator("timestamp")
     @classmethod
@@ -63,4 +68,11 @@ class Event(BaseModel):
             return None
         if not value.strip():
             raise ValueError("User-Agent cannot be empty")
+        return value
+
+    @field_validator("body")
+    @classmethod
+    def validate_body_size(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_BODY_SIZE_BYTES:
+            raise ValueError(f"Body cannot exceed {MAX_BODY_SIZE_BYTES} bytes")
         return value

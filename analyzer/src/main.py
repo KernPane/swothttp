@@ -1,6 +1,9 @@
 from reader.jsonl_reader import JSONReader
+from pipeline.pipeline import EventPipeline
 
 
 reader = JSONReader()
-for event in reader.read():
+pipeline = EventPipeline(reader.read())
+for event in pipeline.transform():
     print(event)
+
